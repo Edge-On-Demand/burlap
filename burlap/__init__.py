@@ -418,7 +418,7 @@ if common and not no_load:
         if module_name.startswith('tests'):
             continue
         __all__.append(module_name)
-        module = loader.find_spec(module_name).loader.load_module(module_name)
+        module = importlib.import_module(f'{__name__}.{module_name}')
         sub_modules[module_name] = module
 
     if burlap_populate_stack:
