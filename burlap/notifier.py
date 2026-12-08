@@ -22,6 +22,8 @@ class DeploymentNotifierSatchel(Satchel):
         self.env.email_port = 587
         self.env.email_host_user = None
         self.env.email_host_password = None
+        # Required when the SMTP username is not an address, e.g. an Amazon SES SMTP credential.
+        self.env.email_from = None
         self.env.email_use_tls = True
         self.env.email_recipient_list = []
 
@@ -39,7 +41,7 @@ class DeploymentNotifierSatchel(Satchel):
             ))
             return
 
-        from_email = from_email or self.env.email_host_user
+        from_email = from_email or self.env.email_from or self.env.email_host_user
 
         msg = MIMEText(message)
 
@@ -51,13 +53,11 @@ class DeploymentNotifierSatchel(Satchel):
 
         # Send the message via our own SMTP server, but don't include the
         # envelope header.
-        print('Attempting to send mail using %s@%s...' \
-            % (self.env.email_host_user, self.env.email_host))
+        print('Attempting to send mail using %s...' % self.env.email_host)
         s = smtplib.SMTP(self.env.email_host, self.env.email_port)
         s.ehlo()
         s.starttls()
         s.ehlo()
-        self.vprint('user:', self.env.email_host_user, 'password:', self.env.email_host_password)
         s.login(self.env.email_host_user, self.env.email_host_password)
         s.sendmail(from_email, recipient_list, msg.as_string())
         s.quit()
